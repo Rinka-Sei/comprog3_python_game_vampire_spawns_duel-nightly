@@ -38,9 +38,26 @@ else
     fi
 
     # 2. Zero loop-control statements (break, continue, pass, exit)
-    # Exclude pure comment lines (# ...) and docstrings containing descriptive text.
-    LOOP_HITS=$(grep -rnE '\b(break|continue|pass|exit)\b' $PY_FILES \
-        | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|"""|'\'''\'''\''|- )' || true)
+    # Uses Python AST so comments, docstrings, and string literals do not false-positive.
+    LOOP_HITS=$(python3 -c '
+import ast, pathlib, sys
+hits = []
+for path in sorted(pathlib.Path(".").rglob("*.py")):
+    if "__pycache__" in path.parts or ".git" in path.parts:
+        continue
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Break):
+            hits.append(f"{path}:{node.lineno}: break")
+        elif isinstance(node, ast.Continue):
+            hits.append(f"{path}:{node.lineno}: continue")
+        elif isinstance(node, ast.Pass):
+            hits.append(f"{path}:{node.lineno}: pass")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("exit", "quit"):
+            hits.append(f"{path}:{node.lineno}: {node.func.id}()")
+if hits:
+    print("\n".join(hits))
+' 2>&1)
     if [ -z "$LOOP_HITS" ]; then
         pass "Zero executable loop-control statements (break/continue/pass/exit)"
     else
