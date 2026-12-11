@@ -29,6 +29,9 @@ prog3_game/
 │   └── test_engine_and_procedural.py    # Unit tests for engine.py & procedural parity
 ├── check_compliance.sh                  # Automated compliance & guard-rail audit script
 ├── context/                             # Specs, PDF, Test Plan, and guard rails
+├── docs/
+│   └── ADR-001-single-engine-dual-view.md  # Architecture Decision Record
+├── CHANGELOG.md                         # Chronological project changelog
 ├── LICENSE                              # MIT License
 └── README.md                            # Project documentation
 ```
