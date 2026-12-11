@@ -1,0 +1,9 @@
+Read the inserted context files from my recent project, and I want you to create spec files for this project
+
+source of truth
+guard rails
+etc...
+
+place the updated markdown files inside /context directory
+
+I want you to initialize a git repo following the newly created context files for this project
